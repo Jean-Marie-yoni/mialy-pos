@@ -1,0 +1,10 @@
+MIALY POS - Application installable (PWA)
+
+1) Alefaso ao amin'ny hébergement HTTPS ity dossier ity (tsy maintsy HTTPS):
+   - Netlify Drop (app.netlify.com/drop): ataovy drag & drop ny dossier -> mahazo lien avy hatrany
+   - na GitHub Pages / Cloudflare Pages
+2) Sokafy ilay lien amin'ny Chrome (Android) -> "Installer" / menu ⋮ -> "Ajouter à l'écran d'accueil"
+   iPhone (Safari): Partager -> "Sur l'écran d'accueil"
+3) Ny angona (vente, stock...) dia voatahiry ao amin'ny finday (localStorage).
+   Raha efa misy angona ao amin'ny fichier taloha: Paramètres -> Exporter (JSON) tao amin'ny taloha,
+   avy eo Importer ao amin'ny application vaovao.
