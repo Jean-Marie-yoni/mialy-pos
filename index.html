@@ -258,7 +258,7 @@ const sel = (k, l, arr, v, extra = '') => `<div><label class="l" for="ff_${k}">$
 function badge(t, c) { return `<span class="bd ${c || ''}">${esc(t)}</span>`; }
 const stBadge = s => badge(s, { 'En cours': 'o', 'Livrée': 'g', 'Reçu': 'g', 'Annulée': 'r', 'Annulé': 'r' }[s]);
 const tbl = (heads, rows, empty) => `<div class="tblwrap"><table class="t"><thead><tr>${heads.map(h => `<th class="${/^#/.test(h) ? 'n' : ''}">${h.replace(/^#/, '')}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${heads.length}" style="text-align:center;color:var(--mut);cursor:default">${empty || 'Aucun enregistrement'}</td></tr>`}</tbody></table></div>`;
-const head = (title, sub, btns) => `<div class="hd"><div><h1 class="st">${title}</h1><p class="sub">${sub || ''}</p></div><div class="btns" style="margin:0">${btns || ''}</div></div>`;
+const head = (title, sub, btns) => `<div class="hd"><div><h1 class="st">${title}</h1><p class="sub">${sub || ''}</p></div><div class="btns" style="margin:0">${btns || ''}${navBtns()}</div></div>`;
 const searchBox = (k, ph) => `<div class="sbar"><input placeholder="🔍 ${ph}" value="${esc(ST[k] || '')}" oninput="ST.${k}=this.value;vRefresh()"></div>`;
 const ST = {};
 function vRefresh() { const f = VIEWS[cur]; f && f.list ? f.list() : go(cur); }
@@ -397,7 +397,7 @@ function posValidate() {
   renderPOS(); toast('Vente ' + id + ' enregistrée'); ticket(id);
 }
 function renderPOS() {
-  $('#view').innerHTML = `<div class="pos-wrap"><div class="pos-l"><div class="row2"><div class="sbar"><input id="psearch" placeholder="🔍 Scanner le code-barres / chercher un produit…" value="${esc(CART.q)}" oninput="posSearch(event)" onkeydown="posKey(event)" autocomplete="off"></div></div><div class="chips cats"><button class="cb ${CART.cat ? '' : 'on'}" onclick="CART.cat='';renderPOS()">Tous</button>${DB.categories.filter(c => c.statut !== 'Inactif').map(c => `<button class="cb ${CART.cat === c.id ? 'on' : ''}" onclick="CART.cat='${c.id}';renderPOS()">${esc(c.nom)}</button>`).join('')}</div><div id="pgrid" class="pgrid"></div></div>
+  $('#view').innerHTML = `<div class="pos-wrap"><div class="pos-l"><div class="row2"><button class="btn g sm" onclick="go('home')" style="margin-right:8px">← Retour menu</button><div class="sbar"><input id="psearch" placeholder="🔍 Scanner le code-barres / chercher un produit…" value="${esc(CART.q)}" oninput="posSearch(event)" onkeydown="posKey(event)" autocomplete="off"></div></div><div class="chips cats"><button class="cb ${CART.cat ? '' : 'on'}" onclick="CART.cat='';renderPOS()">Tous</button>${DB.categories.filter(c => c.statut !== 'Inactif').map(c => `<button class="cb ${CART.cat === c.id ? 'on' : ''}" onclick="CART.cat='${c.id}';renderPOS()">${esc(c.nom)}</button>`).join('')}</div><div id="pgrid" class="pgrid"></div></div>
   <div class="pos-r"><h3>🧾 Panier</h3><div class="cwrap"><table class="t"><tbody id="pcart"></tbody></table></div><div id="ptot" class="tot ptot"></div>
   <div class="g2"><div><label class="l">Client</label><select id="pcli" onchange="CART.client=this.value">${DB.clients.filter(c => c.statut !== 'Inactif').map(c => `<option value="${c.id}" ${c.id === CART.client ? 'selected' : ''}>${esc(cliName(c.id) || c.id)}</option>`).join('')}</select></div><div><label class="l">Paiement</label><select id="pmode" onchange="CART.mode=this.value;posCart()">${optsH([...MODES, 'Crédit'], CART.mode)}</select></div></div>
   <div class="g2"><div><label class="l">Montant reçu (Ar)</label><input id="precu" type="number" value="${esc(CART.recu)}" placeholder="= total" oninput="CART.recu=this.value;posCart()"></div><div style="display:flex;gap:6px;align-items:flex-end"><button class="btn g sm" onclick="posNewClient()">+ Client</button><button class="btn g sm" onclick="posRemG()">Remise</button></div></div>
@@ -590,7 +590,7 @@ function renderParams() {
   const p = DB.params, T = $('#ptab');
   if (ST.ptab === 'shop') T.innerHTML = `<div class="panel"><div class="g2">${fld('nom', 'Nom du magasin', p.nom)}${fld('adresse', 'Adresse', p.adresse)}${fld('tel', 'Téléphone', p.tel)}${fld('autres', 'Autre téléphone', p.autres)}${fld('email', 'Email', p.email)}${fld('nif', 'NIF', p.nif)}${fld('stat', 'STAT', p.stat)}${sel('ticket', 'Largeur ticket', [['80', '80 mm'], ['58', '58 mm']], p.ticket)}</div>${fld('msg', 'Message en bas du ticket', p.msg)}<label style="display:flex;gap:8px;margin-top:12px;align-items:center"><input type="checkbox" id="ff_neg" ${p.stockNeg ? 'checked' : ''}> Autoriser la vente avec stock insuffisant</label><div class="btns"><button class="btn" onclick="saveShop()">Enregistrer</button><label class="btn g">🖼 Changer le logo<input type="file" accept="image/*" hidden onchange="setLogo(this)"></label>${p.logo ? '<button class="btn g" onclick="DB.params.logo=\'\';save();renderParams()">Logo par défaut</button>' : ''}</div></div>`;
   if (ST.ptab === 'users') { T.innerHTML = `<div class="btns" style="margin:0 0 10px"><button class="btn" onclick="userForm()">＋ Nouvel utilisateur</button></div>` + tbl(['Nom', 'Identifiant', 'Rôle', 'Statut', ''], DB.users.map(u => `<tr onclick="userForm('${u.id}')"><td><b>${esc(u.nom)}</b></td><td>${esc(u.login)}</td><td>${badge(u.role, u.role === 'Administrateur' ? 'o' : '')}</td><td>${badge(u.actif ? 'Actif' : 'Inactif', u.actif ? 'g' : 'r')}</td><td class="act"><button class="btn g sm r" onclick="event.stopPropagation();userDel('${u.id}')">🗑</button></td></tr>`)); }
-  if (ST.ptab === 'backup') T.innerHTML = `<div class="panel"><p>Toutes les données sont enregistrées dans ce navigateur. Faites une sauvegarde régulière.</p><div class="btns"><button class="btn" onclick="exportJSON()">⬇ Sauvegarder (JSON)</button><label class="btn g">⬆ Restaurer<input type="file" accept=".json" hidden onchange="importJSON(this)"></label><button class="btn g r" onclick="resetAll()">⚠ Réinitialiser</button></div></div>`;
+  if (ST.ptab === 'backup') T.innerHTML = `<div class="panel"><p>Toutes les données sont enregistrées dans ce navigateur. Faites une sauvegarde régulière.</p><div class="btns"><button class="btn" onclick="exportJSON()">⬇ Sauvegarder (JSON)</button><label class="btn g">⬆ Restaurer<input type="file" accept=".json" hidden onchange="importJSON(this)"></label><button class="btn g r" onclick="resetAll()">⚠ Réinitialiser</button><button class="btn r2" onclick="wipeAll()">🗑 Supprimer toutes les données</button></div></div>`;
   if (ST.ptab === 'journal') T.innerHTML = tbl(['Date', 'Utilisateur', 'Action', 'Module', 'Détail'], DB.journal.slice(-300).reverse().map(j => `<tr style="cursor:default"><td>${fdate(j.dt)} ${j.dt.slice(11, 16)}</td><td>${esc(j.user)}</td><td>${esc(j.action)}</td><td>${esc(j.module)}</td><td>${esc(j.desc)}</td></tr>`));
 }
 function saveShop() { const p = DB.params; ['nom', 'adresse', 'tel', 'autres', 'email', 'nif', 'stat', 'msg', 'ticket'].forEach(k => p[k] = V('ff_' + k).trim()); p.stockNeg = $('#ff_neg').checked; logAct('Modification', 'Paramètres', 'Magasin'); save(); renderNav(); toast('Paramètres enregistrés'); }
@@ -609,6 +609,29 @@ function userDel(id) { const u = by('users', id); if (u.id === ME.id) return toa
 function exportJSON() { downloadBlob(new Blob([JSON.stringify(DB)], { type: 'application/json' }), 'POS_sauvegarde_' + today() + '.json'); }
 function importJSON(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.produits) || !Array.isArray(d.ventes)) throw 0; if (!confirm('Remplacer toutes les données actuelles ?')) return; DB = migrate(d); ME = DB.users.find(u => u.id === (ME || {}).id) || DB.users[0]; save(); toast('Sauvegarde restaurée'); go('home'); } catch (e) { toast('Fichier invalide', true); } }; r.readAsText(f); }
 function resetAll() { if (!confirm('Tout réinitialiser aux données d\'origine ? Les ventes saisies seront perdues.') || !confirm('Dernière confirmation ?')) return; DB = seed(); ME = DB.users[0]; save(); go('home'); }
+/* ---------- Retour menu + Supprimer tout ---------- */
+const WIPE = { produits: ['produits', 'tous les produits'], categories: ['categories', 'toutes les catégories'], fournisseurs: ['fournisseurs', 'tous les fournisseurs'], clients: ['clients', 'tous les clients'], ventes: ['ventes', 'toutes les ventes'], stock: ['mouvements', 'tous les mouvements de stock'], caisse: ['caisse', 'tout le journal de caisse'] };
+function navBtns() {
+  let h = '';
+  if (cur !== 'home') h += `<button class="btn g" onclick="go('home')">← Retour menu</button>`;
+  if (WIPE[cur] && isAdmin()) h += `<button class="btn g r" onclick="wipeView('${cur}')">🗑 Supprimer tout</button>`;
+  return h;
+}
+function wipeView(v) {
+  const w = WIPE[v]; if (!w || !isAdmin()) return toast('Accès réservé à l\'Administrateur', true);
+  const n = DB[w[0]].length; if (!n) return toast('Rien à supprimer');
+  if (!confirm('Supprimer ' + w[1] + ' (' + n + ') ? Cette action est irréversible. Pensez à faire une sauvegarde avant.') || !confirm('Dernière confirmation : tout supprimer ?')) return;
+  if (v === 'clients') DB.clients = DB.clients.filter(c => c.id === 'CL001'); /* le client par défaut de la caisse est conservé */
+  else DB[w[0]] = [];
+  logAct('Suppression totale', w[0], n + ' élément(s)'); save(); toast('Données supprimées'); go(v);
+}
+function wipeAll() {
+  if (!isAdmin()) return toast('Accès réservé à l\'Administrateur', true);
+  if (!confirm('SUPPRIMER TOUTES LES DONNÉES (produits, catégories, fournisseurs, clients, ventes, stock, caisse, journal) ? Les utilisateurs et les paramètres du magasin sont conservés. Action irréversible.') || !confirm('Dernière confirmation : tout effacer ?')) return;
+  ['produits', 'categories', 'fournisseurs', 'ventes', 'mouvements', 'caisse'].forEach(k => DB[k] = []);
+  DB.clients = DB.clients.filter(c => c.id === 'CL001');
+  DB.journal = []; logAct('Suppression totale', 'Paramètres', 'Toutes les données'); save(); toast('Toutes les données ont été supprimées'); go('home');
+}
 
 /* ---------- PWA : bouton panier mobile, aperçu adapté, installation, service worker ---------- */
 function updFab(T) {
