@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>POS MIALY SHOP</title>
+<title>POS MANAGER</title>
 <meta name="theme-color" content="#1c1c1f">
-<meta name="application-name" content="MIALY POS">
+<meta name="application-name" content="POS MANAGER">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MIALY POS">
+<meta name="apple-mobile-web-app-title" content="POS MANAGER">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
@@ -796,7 +796,7 @@ function updFab(T) {
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault(); dp = e;
     if (standalone() || dismissed()) return;
-    bar.innerHTML = '<span>📲 Installez <b>MIALY POS</b> sur votre écran d\'accueil</span><button id="inst-go">Installer</button><button class="x" id="inst-x">✕</button>';
+    bar.innerHTML = '<span>📲 Installez <b>POS MANAGER</b> sur votre écran d\'accueil</span><button id="inst-go">Installer</button><button class="x" id="inst-x">✕</button>';
     bar.classList.remove('hide');
     document.getElementById('inst-go').onclick = async () => { hideBar(); dp.prompt(); try { await dp.userChoice; } catch (e) { } dp = null; };
     document.getElementById('inst-x').onclick = () => hideBar(true);
